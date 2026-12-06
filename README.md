@@ -12,13 +12,13 @@ Model information in this README is generated from the working-group model list 
 |---|---|---|---|---|---|---|
 | F09 | DDPG | E04 + DPG → deterministic actor, OU noise, soft target update | [HalfCheetah](HalfCheetah/F09_DDPG.py)<br>[InvertedPendulum](InvertedPendulum/F09_DDPG.py)<br>[MountainCarContinuous](MountainCarContinuous/F09_DDPG.py) | Done | F-48, F(Gym)-03 | V30 03_01 |
 | F10 | TD3 | F09 → twin critics, delayed actor, target smoothing | [HalfCheetah](HalfCheetah/F10_TD3.py)<br>[InvertedPendulum](InvertedPendulum/F10_TD3.py)<br>[MountainCarContinuous](MountainCarContinuous/F10_TD3.py) | Done | F-49, F(Gym)-04 | V30 03_02 |
-| F11 | SAC (2018, value network) | F09 → stochastic policy + entropy, V/V_targ | planned: MountainCarCont | Planned | F-50.1/50.2 | V30 03_03 |
+| F11 | SAC (2018, value network) | F09 → stochastic policy + entropy, V/V_targ | [HalfCheetah](HalfCheetah/F11_SAC_2018.py)<br>[InvertedPendulum](InvertedPendulum/F11_SAC_2018.py)<br>[MountainCarContinuous](MountainCarContinuous/F11_SAC_2018.py) | Done | F-50.1/50.2 | V30 03_03 |
 | F12 | SAC (2019) | F11 (F10) → twin Q targets, automatic temperature | [HalfCheetah](HalfCheetah/F12_SAC.py)<br>[InvertedPendulum](InvertedPendulum/F12_SAC.py)<br>[MountainCarContinuous](MountainCarContinuous/F12_SAC.py) | Done | F-50.3, F(Gym)-05 | V30 03_03 |
 | F13 | DDPG + PER | F09 → prioritized replay | [MountainCarContinuous](MountainCarContinuous/F13_DDPG_PER.py) | Done |  | V30 03_05 |
 | F14 | DDPG + n-step | F09 → n-step returns | [MountainCarContinuous](MountainCarContinuous/F14_DDPG_n_step.py) | Done |  | V30 03_05 |
 | F15 | DDPG + PER + n-step | F09 → prioritized replay + n-step returns | [MountainCarContinuous](MountainCarContinuous/F15_DDPG_PER_n_step.py) | Done |  | V30 03_05 |
 
-6 of 7 models have code.
+7 of 7 models have code.
 
 ## Results (report seeds 10-14)
 
@@ -127,6 +127,40 @@ for episode = 1, M do
                     Update the actor by one gradient ascent step on (1/|B|) Σ Q_1(s, μ(s; θ); φ_1)   ◀
                     φ_targ,i ← τ φ_i + (1 − τ) φ_targ,i,   θ_targ ← τ θ + (1 − τ) θ_targ   ◀
                 end if   ◀
+            end for
+        end if
+    end for
+end for
+```
+
+### F11 SAC (2018, value network)
+
+Parent: F09 · Change: stochastic policy + entropy, V/V_targ
+
+```text
+Input  : stochastic policy π(a | s; θ), critics Q_1(s, a; φ_1), Q_2(s, a; φ_2), state value V(s; ψ)   ◀
+Target : V(s; ψ_targ),  ψ_targ ← ψ   (no actor or Q targets)   ◀
+Parameters : α_θ, α_φ, α_ψ, τ, γ, |B|, fixed temperature α   ◀
+Initialize replay memory D to capacity N
+total_step ← 0,  initial_random_steps ← S
+trial_step ← T
+for episode = 1, M do
+    done ← False
+    Reset the environment and observe s_1   (seed only at the first episode)
+    for t = 1, T do   (or while not done)
+        if total_step < S then a random action, else sample a_t ~ π(· | s_t; θ)   ◀
+        Execute a_t in the environment
+        Observe r_t, s' and d_t   (d_t = 1 only if s' is terminal)
+        Store (s_t, a_t, r_t, s', d_t) in D
+        s ← s'
+        if |D| ≥ |B| and total_step > S then
+            for j = 1, (number of updates) do
+                Sample a random minibatch B = {(s, a, r, s', d)} from D
+                y_q ← r + γ (1 − d) V(s'; ψ_targ),   y_v ← min_i Q_i(s, ã) − α log π(ã | s; θ),  ã ~ π(· | s; θ)   ◀
+                Reset gradients dθ, dφ ← 0
+                Update Q_1, Q_2 on (Q_i(s, a) − y_q)²  and  V on (V(s; ψ) − y_v)²   ◀
+                Update the actor on (1/|B|) Σ [α log π(ã | s; θ) − Q_1(s, ã)]   ◀
+                ψ_targ ← τ ψ + (1 − τ) ψ_targ   (soft target update)   ◀
             end for
         end if
     end for
