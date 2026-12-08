@@ -30,6 +30,9 @@ Model information in this README is generated from the working-group model list 
 | DDPG_PER_MountainCarContinuous | 5 | 3/5 | 105 | 51.722 | - |
 | DDPG_PER_n_step_MountainCarContinuous | 5 | 5/5 | 112 | 92.696 | - |
 | DDPG_n_step_MountainCarContinuous | 5 | 5/5 | 101 | 92.809 | - |
+| SAC_2018_HalfCheetah | 5 | 5/5 | 187 | 10822.652 | - |
+| SAC_2018_InvertedPendulum | 5 | 5/5 | 1101 | 989.714 | - |
+| SAC_2018_MountainCarContinuous | 5 | 2/5 | 346 | 19.317 | - |
 | SAC_HalfCheetah | 5 | 5/5 | 160 | 10541.546 | - |
 | SAC_InvertedPendulum | 5 | 5/5 | 1187 | 982.928 | - |
 | SAC_MountainCarContinuous | 5 | 0/5 | - | -0.786 | - |
